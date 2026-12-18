@@ -2,7 +2,7 @@
 
 ## Status
 
-Draft of 2026-12-18. Grilling round 1 closed. Confirmed by the user on 2026-12-18. Increment 1 is done with 27 tests in green, together with the routes of increment 2 (`POST /timer/start`, `pause`, `resume`, `reset`, `skip`): without them the web could not change the timer when the `api` answers. Next: increment 3 (the `/mcp` route). Increment 4 (`timer.json`) stays open.
+Draft of 2026-12-18. Grilling round 1 closed. Confirmed by the user on 2026-12-18. Increment 1 is done with 27 tests in green, together with the routes of increment 2 (`POST /timer/start`, `pause`, `resume`, `reset`, `skip`): without them the web could not change the timer when the `api` answers. Increment 3 is done on 2026-12-18: the `/mcp` route with the six tools, 29 api tests in green, checked with JSON-RPC calls against the container. The route is stateless (one server per request). The api tests run with `bun test` in the api container (`make test-api`). Next: increment 4 (`timer.json`).
 
 ## Goal
 
