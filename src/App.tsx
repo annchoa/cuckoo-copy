@@ -30,6 +30,12 @@ export function App() {
 			)}
 
 			{!isPicking && (
+				<button type="button" className="btn--reset" onClick={timer.stop}>
+					Reset
+				</button>
+			)}
+
+			{!isPicking && (
 				<div className="timer">
 					{isFinished ? (
 						<div className="timer__finished">Time is up</div>
@@ -48,9 +54,6 @@ export function App() {
 						<div className="link-events">
 							<button type="button" className="link-event" onClick={timer.resume}>
 								Play
-							</button>
-							<button type="button" className="link-event" onClick={timer.stop}>
-								Stop
 							</button>
 						</div>
 					)}

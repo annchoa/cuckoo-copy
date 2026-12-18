@@ -88,6 +88,25 @@ button {
 	pointer-events: none;
 }
 
+.btn--reset {
+	position: absolute;
+	top: 1.5em;
+	right: 1.5em;
+	z-index: 1;
+	padding: 6px 12px;
+	background: none;
+	border: 1px solid rgba(255, 255, 255, 0.2);
+	border-radius: 2px;
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 0.3em;
+	transition: border-color 0.2s;
+}
+
+.btn--reset:hover {
+	border-color: rgba(255, 255, 255, 0.5);
+}
+
 .session-type {
 	position: absolute;
 	top: 15px;
