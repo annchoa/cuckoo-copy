@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
 	initialState,
 	type Phase,
@@ -10,6 +10,7 @@ import {
 	type TimerState,
 	view,
 } from '../../shared/timerModel'
+import { createTimeUpWatcher } from './timeUpWatcher'
 
 const CLOCK_INTERVAL_MS = 250
 const POLL_INTERVAL_MS = 1000
@@ -30,6 +31,16 @@ export function useTimer() {
 		const id = setInterval(() => setNow(Date.now()), CLOCK_INTERVAL_MS)
 		return () => clearInterval(id)
 	}, [])
+
+	// The alert comes from `state`, not from the finished view: the view shows
+	// "Time is up" for a few seconds only, and a hidden tab can miss that window.
+	const watcher = useRef(createTimeUpWatcher())
+	useEffect(() => {
+		if (watcher.current(state, now)) {
+			const phase = view(state, now).phase
+			alert(phase === 'work' ? 'Work time is up' : 'Break time is up')
+		}
+	}, [state, now])
 
 	// Ask the api for the timer. The first failure means there is no api: stop asking.
 	// On Pages this avoids a request to a missing route each second.
