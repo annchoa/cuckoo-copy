@@ -1,3 +1,4 @@
+import magpie from './assets/urraca.png'
 import { Bubbles } from './components/Bubbles'
 import { DURATIONS } from './timer/durations'
 import { formatRemaining, progressPercent } from '../shared/timerModel'
@@ -17,7 +18,7 @@ export function App() {
 	return (
 		<div className={className}>
 			<div className="progress-bar" style={{ height: `${progressPercent(state)}%` }} />
-			<div className="logo">Cuckoo</div>
+			<img className="logo" src={magpie} alt="Cuckoo" />
 			<div className="session-type">{PHASE_LABEL[state.phase]}</div>
 
 			{isPicking && (
