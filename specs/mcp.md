@@ -2,7 +2,7 @@
 
 ## Status
 
-Draft of 2026-12-18. Grilling round 1 closed. Confirmed by the user on 2026-12-18. Increment 1 is done with 27 tests in green, together with the routes of increment 2 (`POST /timer/start`, `pause`, `resume`, `reset`, `skip`): without them the web could not change the timer when the `api` answers. Increment 3 is done on 2026-12-18: the `/mcp` route with the six tools, 29 api tests in green, checked with JSON-RPC calls against the container. The route is stateless (one server per request). The api tests run with `bun test` in the api container (`make test-api`). Next: increment 4 (`timer.json`).
+Draft of 2026-12-18. Grilling round 1 closed. Confirmed by the user on 2026-12-18. Increment 1 is done with 27 tests in green, together with the routes of increment 2 (`POST /timer/start`, `pause`, `resume`, `reset`, `skip`): without them the web could not change the timer when the `api` answers. Increment 3 is done on 2026-12-18: the `/mcp` route with the six tools, 29 api tests in green, checked with JSON-RPC calls against the container. The route is stateless (one server per request). The api tests run with `bun test` in the api container (`make test-api`). Increment 4 is done on 2026-12-18 with 39 api tests in green: the state survives `docker compose down` and `up`. All four increments are done. The user must still approve the spec.
 
 ## Goal
 
@@ -21,7 +21,7 @@ Claude controls the timer through an MCP server. Example: "start 25 minutes of w
 - Tools of the first increment: `start_work_time(minutes)`, `start_break_time(minutes)`, `pause`, `resume`, `reset`, `get_status`.
 
 - Finish: the server runs no background task. It derives the status when it reads the state. After `endsAt`, the status is `finished` for 2.5 s. Then it is `picking` the other phase.
-- Persistence: the server writes the state to `api/data/timer.json` on each change and reads it at start. The file lives in a Docker volume.
+- Persistence: the server writes the state to `timer.json` on each change and reads it at start. The file lives in a Docker volume mounted at `/data` (variable `TIMER_FILE`). The volume is not under `api/`, because `api/` is a bind mount and a volume inside it would create a folder owned by root on the host. A file that is missing or not valid gives the initial state.
 
 ## Increments
 
