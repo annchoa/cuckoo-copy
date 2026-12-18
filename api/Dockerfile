@@ -2,7 +2,8 @@ FROM oven/bun:1
 
 # The build context is the repository root, because the api imports ../shared.
 WORKDIR /app
-RUN chown bun:bun /app
+# /data holds timer.json. A Docker volume is mounted there, so the timer survives a restart.
+RUN mkdir /data && chown bun:bun /app /data
 USER bun
 
 COPY --chown=bun:bun api/package.json api/bun.lock ./api/

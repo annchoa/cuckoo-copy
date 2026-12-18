@@ -1,5 +1,6 @@
 import type { Phase } from '../../shared/timerModel'
 import { handleMcp } from './mcp'
+import type { TimerStorage } from './timerStorage'
 import { createTimerStore } from './timerStore'
 
 type Handler = (request: Request) => Promise<Response>
@@ -12,8 +13,8 @@ function isPhase(value: unknown): value is Phase {
 	return value === 'work' || value === 'break'
 }
 
-export function createHandler(clock: () => number): Handler {
-	const timer = createTimerStore(clock)
+export function createHandler(clock: () => number, storage?: TimerStorage): Handler {
+	const timer = createTimerStore(clock, storage)
 
 	return async (request) => {
 		const { pathname } = new URL(request.url)

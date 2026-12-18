@@ -10,6 +10,7 @@ import {
 	type TimerView,
 	view,
 } from '../../shared/timerModel'
+import { noStorage, type TimerStorage } from './timerStorage'
 
 // The one timer of the api. The REST routes and the MCP tools both use it.
 export interface TimerStore {
@@ -22,11 +23,12 @@ export interface TimerStore {
 	skip(): TimerState
 }
 
-export function createTimerStore(clock: () => number): TimerStore {
-	let state = initialState()
+export function createTimerStore(clock: () => number, storage: TimerStorage = noStorage): TimerStore {
+	let state = storage.load() ?? initialState()
 
 	function change(next: (current: TimerState, now: number) => TimerState): TimerState {
 		state = next(state, clock())
+		storage.save(state)
 		return state
 	}
 

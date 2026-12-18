@@ -13,7 +13,9 @@ Open http://localhost:4000.
 
 Port 4000 (web) and port 4100 (api) do not clash with wiski-app (5173, 3000).
 
-The api keeps the timer. The web asks the api for it each second.
+The api keeps the timer in `/data/timer.json`, in the Docker volume `api_data`. The timer survives `make down` and `make up`.
+To start from zero, run `docker compose down -v`.
+The web asks the api for the timer each second.
 Without an api (GitHub Pages), the web keeps the timer in the browser.
 The timer model in `shared/` is the same code in both places.
 
