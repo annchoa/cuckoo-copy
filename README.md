@@ -11,7 +11,11 @@ make up
 
 Open http://localhost:4000.
 
-Port 4000 does not clash with wiski-app (5173, 3000).
+Port 4000 (web) and port 4100 (api) do not clash with wiski-app (5173, 3000).
+
+The api keeps the timer. The web asks the api for it each second.
+Without an api (GitHub Pages), the web keeps the timer in the browser.
+The timer model in `shared/` is the same code in both places.
 
 ## Test
 

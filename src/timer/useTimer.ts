@@ -1,48 +1,84 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
-	advance,
 	initialState,
+	type Phase,
 	pause,
+	reset,
 	resume,
 	skipPhase,
 	start,
-	stop,
-	tick,
-} from './timerModel'
+	type TimerState,
+	view,
+} from '../../shared/timerModel'
 
-const CHECK_INTERVAL_MS = 250
-const FINISHED_MESSAGE_MS = 2500
+const CLOCK_INTERVAL_MS = 250
+const POLL_INTERVAL_MS = 1000
+
+// BASE_URL is "/" in development and "/cuckoo-copy/" on GitHub Pages.
+// On Pages there is no api, so the request fails and the timer stays local.
+const TIMER_URL = `${import.meta.env.BASE_URL}api/timer`
+
+type Source = 'checking' | 'api' | 'local'
 
 export function useTimer() {
-	const [state, setState] = useState(initialState)
-	const lastTickAt = useRef(0)
+	const [state, setState] = useState<TimerState>(initialState)
+	const [source, setSource] = useState<Source>('checking')
+	const [now, setNow] = useState(Date.now)
 
-	// Count whole seconds from the real clock. A background tab slows down
-	// setInterval, so counting calls to it would make the timer run late.
+	// A new `now` makes the view count down. The state holds only the end time.
 	useEffect(() => {
-		if (state.status !== 'running') return
-		lastTickAt.current = Date.now()
-		const id = setInterval(() => {
-			const elapsedSeconds = Math.floor((Date.now() - lastTickAt.current) / 1000)
-			if (elapsedSeconds === 0) return
-			lastTickAt.current += elapsedSeconds * 1000
-			setState((current) => tick(current, elapsedSeconds))
-		}, CHECK_INTERVAL_MS)
+		const id = setInterval(() => setNow(Date.now()), CLOCK_INTERVAL_MS)
 		return () => clearInterval(id)
-	}, [state.status])
+	}, [])
 
+	// Ask the api for the timer. The first failure means there is no api: stop asking.
+	// On Pages this avoids a request to a missing route each second.
+	const noApi = source === 'local'
 	useEffect(() => {
-		if (state.status !== 'finished') return
-		const id = setTimeout(() => setState(advance), FINISHED_MESSAGE_MS)
-		return () => clearTimeout(id)
-	}, [state.status])
+		if (noApi) return
+		let stopped = false
+		async function poll() {
+			try {
+				const response = await fetch(TIMER_URL)
+				if (!response.ok) throw new Error(`api answered ${response.status}`)
+				const body = await response.json()
+				if (stopped) return
+				setState(body.state)
+				setSource('api')
+			} catch {
+				if (stopped) return
+				setSource((current) => (current === 'api' ? current : 'local'))
+			}
+		}
+		poll()
+		const id = setInterval(() => {
+			if (!stopped) poll()
+		}, POLL_INTERVAL_MS)
+		return () => {
+			stopped = true
+			clearInterval(id)
+		}
+	}, [noApi])
+
+	async function send(path: string, body: unknown, local: (current: TimerState) => TimerState) {
+		if (source !== 'api') {
+			setState(local)
+			return
+		}
+		const response = await fetch(`${import.meta.env.BASE_URL}api/timer/${path}`, {
+			method: 'POST',
+			body: body === undefined ? undefined : JSON.stringify(body),
+		})
+		if (response.ok) setState((await response.json()).state)
+	}
 
 	return {
-		state,
-		start: (minutes: number) => setState((current) => start(current, minutes)),
-		pause: () => setState(pause),
-		resume: () => setState(resume),
-		stop: () => setState(stop),
-		skipPhase: () => setState(skipPhase),
+		view: view(state, now),
+		start: (phase: Phase, minutes: number) =>
+			send('start', { phase, minutes }, (current) => start(current, phase, minutes, Date.now())),
+		pause: () => send('pause', undefined, (current) => pause(current, Date.now())),
+		resume: () => send('resume', undefined, (current) => resume(current, Date.now())),
+		reset: () => send('reset', undefined, (current) => reset(current, Date.now())),
+		skipPhase: () => send('skip', undefined, (current) => skipPhase(current, Date.now())),
 	}
 }

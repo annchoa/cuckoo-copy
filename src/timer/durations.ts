@@ -1,4 +1,4 @@
-import type { Phase } from './timerModel'
+import type { Phase } from '../../shared/timerModel'
 
 // Minutes offered as bubbles. The original site loaded these from its server,
 // so these values are a guess based on the pomodoro technique.

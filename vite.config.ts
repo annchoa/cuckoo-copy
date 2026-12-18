@@ -6,6 +6,15 @@ import { defineConfig } from 'vite'
 export default defineConfig(({ command }) => ({
 	base: command === 'build' ? '/cuckoo-copy/' : '/',
 	plugins: [react()],
-	server: { port: 4000, host: true },
+	server: {
+		port: 4000,
+		host: true,
+		proxy: {
+			'/api': {
+				target: process.env.API_URL ?? 'http://api:4100',
+				rewrite: (path) => path.replace(/^\/api/, ''),
+			},
+		},
+	},
 	test: { environment: 'node' },
 }))

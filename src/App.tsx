@@ -1,6 +1,6 @@
 import { Bubbles } from './components/Bubbles'
 import { DURATIONS } from './timer/durations'
-import { formatRemaining, progressPercent } from './timer/timerModel'
+import { formatRemaining, progressPercent } from '../shared/timerModel'
 import { useTimer } from './timer/useTimer'
 
 const PHASE_LABEL = { work: 'Work Time', break: 'Break Time' } as const
@@ -8,7 +8,7 @@ const SKIP_LABEL = { work: 'Have a-break', break: 'Skip-break' } as const
 
 export function App() {
 	const timer = useTimer()
-	const { state } = timer
+	const state = timer.view
 	const isPicking = state.status === 'picking'
 	const isFinished = state.status === 'finished'
 
@@ -24,13 +24,13 @@ export function App() {
 				<Bubbles
 					minutes={DURATIONS[state.phase]}
 					skipLabel={SKIP_LABEL[state.phase]}
-					onPick={timer.start}
+					onPick={(minutes) => timer.start(state.phase, minutes)}
 					onSkip={timer.skipPhase}
 				/>
 			)}
 
 			{!isPicking && (
-				<button type="button" className="btn--reset" onClick={timer.stop}>
+				<button type="button" className="btn--reset" onClick={timer.reset}>
 					Reset
 				</button>
 			)}
