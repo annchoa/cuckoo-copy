@@ -10,6 +10,7 @@ import {
 	type TimerState,
 	view,
 } from '../../shared/timerModel'
+import { askAlertPermission, showSystemAlert } from './systemAlert'
 import { createTimeUpWatcher } from './timeUpWatcher'
 
 const CLOCK_INTERVAL_MS = 250
@@ -38,7 +39,7 @@ export function useTimer() {
 	useEffect(() => {
 		if (watcher.current(state, now)) {
 			const phase = view(state, now).phase
-			alert(phase === 'work' ? 'Work time is up' : 'Break time is up')
+			showSystemAlert(phase === 'work' ? 'Work time is up' : 'Break time is up')
 		}
 	}, [state, now])
 
@@ -85,8 +86,10 @@ export function useTimer() {
 
 	return {
 		view: view(state, now),
-		start: (phase: Phase, minutes: number) =>
-			send('start', { phase, minutes }, (current) => start(current, phase, minutes, Date.now())),
+		start: (phase: Phase, minutes: number) => {
+			askAlertPermission()
+			return send('start', { phase, minutes }, (current) => start(current, phase, minutes, Date.now()))
+		},
 		pause: () => send('pause', undefined, (current) => pause(current, Date.now())),
 		resume: () => send('resume', undefined, (current) => resume(current, Date.now())),
 		reset: () => send('reset', undefined, (current) => reset(current, Date.now())),
