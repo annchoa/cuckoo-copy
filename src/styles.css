@@ -1,0 +1,227 @@
+/* Colors and sizes come from the stylesheet of the original cuckoo.team. */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+	margin: 0;
+	height: 100%;
+}
+
+body {
+	overflow: hidden;
+	color: #fff;
+	font-family: -apple-system, BlinkMacSystemFont, Helvetica, Roboto, Oxygen-Sans, Ubuntu,
+		Cantarell, sans-serif;
+}
+
+button {
+	font: inherit;
+	color: inherit;
+	cursor: pointer;
+}
+
+/* Page background and progress bar color follow the phase and status. */
+.app {
+	position: relative;
+	height: 100%;
+	overflow: hidden;
+	background: #4e50bf;
+	transition: background 0.2s;
+}
+
+.app--break {
+	background: #2692e4;
+}
+
+.app--finished {
+	background: #f43d96;
+}
+
+.app--paused {
+	background: #535362;
+}
+
+.progress-bar {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	width: 100%;
+	background-color: #4246a9;
+	transition: height 0.2s;
+}
+
+.app--break .progress-bar {
+	background-color: #157dcc;
+}
+
+.app--paused .progress-bar {
+	background-color: rgba(0, 0, 0, 0.15);
+}
+
+.app--finished .progress-bar {
+	background: #f22589;
+	animation: finish 0.5s 4 alternate;
+}
+
+@keyframes finish {
+	from {
+		height: 0%;
+	}
+	to {
+		height: 100%;
+	}
+}
+
+.logo {
+	position: absolute;
+	top: 1.5em;
+	left: 1.5em;
+	font-size: 24px;
+	font-weight: 500;
+	letter-spacing: 0.02em;
+	pointer-events: none;
+}
+
+.session-type {
+	position: absolute;
+	top: 15px;
+	left: 0;
+	width: 100%;
+	text-align: center;
+	text-transform: uppercase;
+	font-weight: 500;
+	color: #000;
+	opacity: 0.5;
+	letter-spacing: 0.4em;
+	font-size: 13px;
+	line-height: 1.3;
+	pointer-events: none;
+}
+
+@media (min-width: 49em) {
+	.session-type {
+		top: 2.5em;
+		font-size: 16px;
+	}
+}
+
+/* Bubbles: one per duration, sized by its length. */
+.bubbles {
+	position: absolute;
+	inset: 0;
+}
+
+.bubble {
+	position: absolute;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	border-radius: 50%;
+	border: 5px solid #a3b2fd;
+	background: #3e42a2;
+	transition: transform 0.1s, border-color 0.1s;
+}
+
+.app--break .bubble {
+	border-color: #92c8f2;
+	background: #1982d2;
+}
+
+.bubble:hover {
+	transform: scale(1.2);
+	border-color: rgba(255, 255, 255, 0.9);
+}
+
+.bubble__text {
+	opacity: 0.85;
+	transition: opacity 0.1s;
+}
+
+.bubble:hover .bubble__text {
+	opacity: 1;
+}
+
+.bubble__text--number {
+	font-size: 32px;
+}
+
+.bubble__text--label {
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 0.2em;
+	max-width: 70px;
+	line-height: 1.3;
+}
+
+/* Timer: the clock sits a little above the center. */
+.timer {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 100%;
+	text-align: center;
+	transform: translate(-50%, -60%);
+}
+
+.timer__display {
+	background: none;
+	border: 0;
+	padding: 0;
+	font-size: 30px;
+	color: rgba(255, 255, 255, 0.95);
+	margin-bottom: 15px;
+}
+
+.timer__finished {
+	font-size: 38px;
+	font-weight: 300;
+	letter-spacing: -0.01em;
+}
+
+@media (min-width: 49em) {
+	.timer__display {
+		font-size: 50px;
+	}
+}
+
+.link-events {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-around;
+	height: 100px;
+	animation: grow-up 0.4s;
+}
+
+@keyframes grow-up {
+	from {
+		height: 0;
+		opacity: 0;
+	}
+}
+
+.link-event {
+	display: block;
+	max-width: 200px;
+	margin: 0 auto;
+	padding: 8px;
+	background: none;
+	border: 0;
+	font-size: 12px;
+	line-height: 1.2;
+	text-transform: uppercase;
+	letter-spacing: 0.7em;
+	text-indent: 0.7em;
+	color: rgba(255, 255, 255, 0.7);
+	transition: 0.2s;
+}
+
+.link-event:hover {
+	color: #fff;
+}

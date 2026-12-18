@@ -1,0 +1,61 @@
+import { Bubbles } from './components/Bubbles'
+import { DURATIONS } from './timer/durations'
+import { formatRemaining, progressPercent } from './timer/timerModel'
+import { useTimer } from './timer/useTimer'
+
+const PHASE_LABEL = { work: 'Work Time', break: 'Break Time' } as const
+const SKIP_LABEL = { work: 'Have a-break', break: 'Skip-break' } as const
+
+export function App() {
+	const timer = useTimer()
+	const { state } = timer
+	const isPicking = state.status === 'picking'
+	const isFinished = state.status === 'finished'
+
+	const className = ['app', `app--${state.phase}`, `app--${state.status}`].join(' ')
+
+	return (
+		<div className={className}>
+			<div className="progress-bar" style={{ height: `${progressPercent(state)}%` }} />
+			<div className="logo">Cuckoo</div>
+			<div className="session-type">{PHASE_LABEL[state.phase]}</div>
+
+			{isPicking && (
+				<Bubbles
+					minutes={DURATIONS[state.phase]}
+					skipLabel={SKIP_LABEL[state.phase]}
+					onPick={timer.start}
+					onSkip={timer.skipPhase}
+				/>
+			)}
+
+			{!isPicking && (
+				<div className="timer">
+					{isFinished ? (
+						<div className="timer__finished">Time is up</div>
+					) : (
+						<button
+							type="button"
+							className="timer__display"
+							title={state.status === 'running' ? 'Pause' : undefined}
+							onClick={state.status === 'running' ? timer.pause : undefined}
+						>
+							{formatRemaining(state.remainingSeconds)}
+						</button>
+					)}
+
+					{state.status === 'paused' && (
+						<div className="link-events">
+							<button type="button" className="link-event" onClick={timer.resume}>
+								Play
+							</button>
+							<button type="button" className="link-event" onClick={timer.stop}>
+								Stop
+							</button>
+						</div>
+					)}
+				</div>
+			)}
+		</div>
+	)
+}
