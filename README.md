@@ -17,10 +17,21 @@ The api keeps the timer. The web asks the api for it each second.
 Without an api (GitHub Pages), the web keeps the timer in the browser.
 The timer model in `shared/` is the same code in both places.
 
+## MCP
+
+The api serves an MCP server at `http://localhost:4100/mcp`. Add it to Claude Code:
+
+```
+claude mcp add --transport http cuckoo http://localhost:4100/mcp
+```
+
+Tools: `start_work_time(minutes)`, `start_break_time(minutes)`, `pause`, `resume`, `reset`, `get_status`.
+
 ## Test
 
 ```
-make test
+make test       # web and shared model
+make test-api   # api and MCP
 ```
 
 ## GitHub Pages

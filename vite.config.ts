@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { configDefaults } from 'vitest/config'
 
 // GitHub Pages serves the build from https://annchoa.github.io/cuckoo-copy/.
 export default defineConfig(({ command }) => ({
@@ -16,5 +17,6 @@ export default defineConfig(({ command }) => ({
 			},
 		},
 	},
-	test: { environment: 'node' },
+	// The api tests run with `bun test` in the api container.
+	test: { environment: 'node', exclude: [...configDefaults.exclude, 'api/**'] },
 }))

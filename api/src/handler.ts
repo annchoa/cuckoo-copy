@@ -1,13 +1,6 @@
-import {
-	initialState,
-	type Phase,
-	pause,
-	reset,
-	resume,
-	skipPhase,
-	start,
-	type TimerState,
-} from '../../shared/timerModel'
+import type { Phase } from '../../shared/timerModel'
+import { handleMcp } from './mcp'
+import { createTimerStore } from './timerStore'
 
 type Handler = (request: Request) => Promise<Response>
 
@@ -20,18 +13,19 @@ function isPhase(value: unknown): value is Phase {
 }
 
 export function createHandler(clock: () => number): Handler {
-	let state: TimerState = initialState()
+	const timer = createTimerStore(clock)
 
 	return async (request) => {
 		const { pathname } = new URL(request.url)
 		const method = request.method
 
+		if (pathname === '/mcp') return handleMcp(request, timer)
+
 		if (method === 'GET' && pathname === '/timer') {
-			return json({ state })
+			return json({ state: timer.state() })
 		}
 		if (method !== 'POST') return json({ error: 'Not found' }, 404)
 
-		const now = clock()
 		switch (pathname) {
 			case '/timer/start': {
 				const body = await request.json().catch(() => null)
@@ -40,24 +34,24 @@ export function createHandler(clock: () => number): Handler {
 				if (!isPhase(phase) || typeof minutes !== 'number' || !(minutes > 0)) {
 					return json({ error: 'Body must be { phase: "work" | "break", minutes: number > 0 }' }, 400)
 				}
-				state = start(state, phase, minutes, now)
+				timer.start(phase, minutes)
 				break
 			}
 			case '/timer/pause':
-				state = pause(state, now)
+				timer.pause()
 				break
 			case '/timer/resume':
-				state = resume(state, now)
+				timer.resume()
 				break
 			case '/timer/reset':
-				state = reset(state, now)
+				timer.reset()
 				break
 			case '/timer/skip':
-				state = skipPhase(state, now)
+				timer.skip()
 				break
 			default:
 				return json({ error: 'Not found' }, 404)
 		}
-		return json({ state })
+		return json({ state: timer.state() })
 	}
 }

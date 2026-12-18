@@ -18,6 +18,8 @@ services:
     volumes:
       - ./api:/app/api
       - ./shared:/app/shared
+      - api_node_modules:/app/api/node_modules
 
 volumes:
   app_node_modules:
+  api_node_modules:
