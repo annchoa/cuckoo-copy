@@ -2,8 +2,10 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-export default defineConfig({
+// GitHub Pages serves the build from https://annchoa.github.io/cuckoo-copy/.
+export default defineConfig(({ command }) => ({
+	base: command === 'build' ? '/cuckoo-copy/' : '/',
 	plugins: [react()],
 	server: { port: 4000, host: true },
 	test: { environment: 'node' },
-})
+}))

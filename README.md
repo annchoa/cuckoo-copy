@@ -19,6 +19,17 @@ Port 4000 does not clash with wiski-app (5173, 3000).
 make test
 ```
 
+## GitHub Pages
+
+The workflow `.github/workflows/pages.yml` tests, builds and deploys on each push to `main`.
+Live site: https://annchoa.github.io/cuckoo-copy/
+
+One-time setup: in the repository, open Settings > Pages and set Source to "GitHub Actions".
+
+## Design
+
+The design is in Penpot, one board per screen. Colors are design tokens in the set `cuckoo`.
+
 ## Scope
 
 Done: work time, then break time.
